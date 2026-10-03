@@ -5,7 +5,7 @@
 | 指标 | 数值 |
 |---|---|
 | 翻译字符串总数 | 2125 条（`translations/zh_CN.ts`，2026-10-03 修复 F1 后） |
-| 上下文 context | 153+ 个 |
+| 上下文 context | 155 个 |
 | 未翻译条目 | 0 条 |
 | 术语词典 | `scripts/i18n/known_translations.json`，302 条 |
 | 源码 `tr()` 包裹文件 | 20+ 个（`src/**/*.C`、`*.h`、`*.ui`） |
