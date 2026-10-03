@@ -128,7 +128,7 @@ scripts/update_translations.sh              # lupdate + 防退化 + lrelease
 
 ## 提交前同步 Wiki 提醒
 
-仓库装了 pre-commit 钩子 `scripts/check_wiki_sync.sh`：提交时若改动了**已被 Wiki 镜像的文档**（`docs/` 各主题、`scripts/publish_release.sh`、`.github/workflows`、`narration.py` 等），会打印提醒，指引你去 `/root/iqmol_wiki` 同步对应 Wiki 页后 `git push origin master`。
+仓库装了 pre-commit 钩子 `scripts/check_wiki_sync.sh`：提交时若改动了**已被 Wiki 镜像的文档**（`docs/` 各主题、`scripts/publish_release.sh`、`.github/workflows`、`narration.py` 等），会打印提醒，指引你去同步对应 Wiki 页后 `git push origin master`。
 
 安装（已装则跳过）：
 
@@ -136,4 +136,12 @@ scripts/update_translations.sh              # lupdate + 防退化 + lrelease
 ln -sf ../../scripts/check_wiki_sync.sh .git/hooks/pre-commit
 ```
 
-> 钩子只提醒、不阻断提交。Wiki 仓库：`git@github.com:stone-Glitch/IQmol-for-Chinese.wiki.git`。
+> 钩子只提醒、不阻断提交。Wiki 仓库（HTTPS，需带 Personal Access Token）：
+> `https://github.com/stone-Glitch/IQmol-for-Chinese.wiki.git`
+>
+> 克隆示例（将 `<TOKEN>` 替换为有 `repo` 权限的 PAT）：
+> ```bash
+> git clone https://<TOKEN>@github.com/stone-Glitch/IQmol-for-Chinese.wiki.git
+> cd IQmol-for-Chinese.wiki
+> # 编辑对应 .md 页 → git add -A → git commit → git push origin master
+> ```
