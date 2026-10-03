@@ -40,3 +40,11 @@
 
 评估工具：`scripts/i18n/tqa.py`、`scripts/i18n/sampler.py`。
 详细方案见 `docs/汉化工程/翻译质量量化评估方案.md`。
+
+## 已知待办（下一版修复）
+
+> 说明：`zh_CN.ts` **翻译资产本身完整度为 0 未译**（2112 条全有译文）；但**发布版运行时仍存在少量英文残留**，属源码漏翻，待下一版修复。
+
+- **「历史记录」面板 8 处命令标签未翻译**（F1 缺陷）：`Reperceive bonds`、`Remove atoms/bonds`、`Translate to center`、`Add EFP fragment`、`Add molecule`、`Move items`、`Add Charges`、`Minimize energy`、`Symmetrize structure`。根因是源码漏加 `tr()`，补丁已产出但尚未合入生效的 `功能补丁-*` 集。
+- **约 71 处硬编码英文残留**：其中 13 个电荷模型术语待先定译法。
+- 跟踪与修复路径见 `docs/汉化工程/工程待办与现状登记.md` 与 `docs/汉化工程/用户反馈待办清单.md`。
