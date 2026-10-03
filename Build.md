@@ -15,6 +15,24 @@
 
 > **国内网络克隆子模块失败？** 仓库 `submodules-package/` 提供打包好的完整子模块源码（解压即用，无需联网），详见其 `使用说明.md`。
 
+## CI 自动构建与出包（GitHub Actions）
+
+| 工作流 | 触发 | 产物 |
+|---|---|---|
+| `windows-msvc.yml` | push main / tag `v*` / 手动 | **Windows x64 可分发包**（`.7z` + `.zip` + `SHA256SUMS.txt`），每次运行上传 artifact；打 `v*` tag 时自动附加到 Release |
+| `ubuntu-2404.yml` | push / PR | Ubuntu 24.04 x86_64 + arm64，Debug / Release 编译 + ctest |
+| `i18n-tqa.yml` | push / PR / 手动 | 翻译质量硬门禁（未完成 0 / 空译文 0 / 漂移 ≤ 5% / 规则表覆盖 100%） |
+
+Windows 工作流复用仓库既有 `scripts/package_windows.sh`，附带其完整五道发布前自检
+（自包含性 / 系统 DLL 污染 / sqldrivers / 翻译文件齐备 / 目录嵌套），因此 CI 出的包与本地一致。
+
+> **MSYS2 包名坑（已在工作流注释中记录）**：`mingw-w64-x86_64-toolchain`、`-qt5`、
+> `-openbabel`、`-openmesh`、`p7zip` 这 5 个包名在 MSYS2 仓库中**都不存在**，
+> 写错会让 setup 步骤直接失败、后续全被 skip。正确写法见工作流 install 列表；
+> openbabel / openmesh 无需系统包，`CMakeLists.txt` 非 LINUX 分支会从
+> `modules/` 源码内嵌构建。另：`windeployqt.exe` 在 MSYS2 中仅 `qt5-static` 提供，
+> `qt5-tools` 不含——`deploy_windows.sh` 已内置手工复制回退，故不影响出包。
+
 ## 预编译安装包
 
 Windows / Linux 安装包已上传 **GitHub Release**（单个 40–70MB，不进仓库）。下载解压即可运行，无需自行编译。
@@ -50,7 +68,7 @@ scripts/update_translations.sh              # lupdate + 防退化 + lrelease
 
 ## 提交前同步 Wiki 提醒
 
-仓库装了 pre-commit 钩子 `scripts/check_wiki_sync.sh`：提交时若改动了**已被 Wiki 镜像的文档**（`docs/` 各主题、`scripts/publish_release.sh`、`narration.py` 等），会打印提醒，指引你去 `/root/iqmol_wiki` 同步对应 Wiki 页后 `git push origin master`。
+仓库装了 pre-commit 钩子 `scripts/check_wiki_sync.sh`：提交时若改动了**已被 Wiki 镜像的文档**（`docs/` 各主题、`scripts/publish_release.sh`、`.github/workflows`、`narration.py` 等），会打印提醒，指引你去 `/root/iqmol_wiki` 同步对应 Wiki 页后 `git push origin master`。
 
 安装（已装则跳过）：
 
