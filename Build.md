@@ -26,12 +26,46 @@
 Windows 工作流复用仓库既有 `scripts/package_windows.sh`，附带其完整五道发布前自检
 （自包含性 / 系统 DLL 污染 / sqldrivers / 翻译文件齐备 / 目录嵌套），因此 CI 出的包与本地一致。
 
+> **Windows 构建必须走 `scripts/build_windows.sh`，不能直接调 cmake。**
+> 该脚本承载了 Windows 专属的全部修复，直接 cmake 会一并绕过：
+> 应用 4 个 OpenBabel 补丁包（`deps` / `fix` / `formats-fix` / `data-headers`）、
+> 修 `openbabel/data/CMakeLists.txt` 为预生成头方案、修 `openbabel/src/CMakeLists.txt`
+> 静态分支漏加 `${format}_additional_sources`、拦截 OpenBabel external 三件套缺失、
+> 补丁状态自检，以及 `-G "MinGW Makefiles"` + `CMAKE_PREFIX_PATH=/mingw64` + 专用 CXX flags。
+> 其中 `data-headers` 尤其关键：MinGW 无法执行 `bin2hex.pl`，
+> 没有预生成头会报 `'BondTypeData' was not declared`。
+
 > **MSYS2 包名坑（已在工作流注释中记录）**：`mingw-w64-x86_64-toolchain`、`-qt5`、
 > `-openbabel`、`-openmesh`、`p7zip` 这 5 个包名在 MSYS2 仓库中**都不存在**，
 > 写错会让 setup 步骤直接失败、后续全被 skip。正确写法见工作流 install 列表；
 > openbabel / openmesh 无需系统包，`CMakeLists.txt` 非 LINUX 分支会从
 > `modules/` 源码内嵌构建。另：`windeployqt.exe` 在 MSYS2 中仅 `qt5-static` 提供，
 > `qt5-tools` 不含——`deploy_windows.sh` 已内置手工复制回退，故不影响出包。
+
+### ⚠ 子模块解包：Windows 上必须排除符号链接
+
+`IQmol-submodules.tar.gz` 内含 **3 个符号链接**，且全在 `test/` 目录
+（`libxml2/test/relaxng/*.rng`、`HighFive/tests/test_project/*.cpp`），
+与 IQmol 构建无关。但 Windows 创建 symlink 需管理员权限或开发者模式，
+GitHub runner 两者皆无，于是 tar 会在**其余文件已全部正确解出**之后报：
+
+```
+tar: modules/libxml2/test/relaxng/ambig_name-class.rng:
+     Cannot create symlink to 'tutorA.rng': No such file or directory
+tar: Exiting with failure status due to previous errors
+```
+
+7-Zip 26 同样不行（`Dangerous link path was ignored` → exit 2）。
+**这不是路径长度问题**（包内最长路径仅 101 字符）。
+
+正确解法：
+
+```bash
+tar -xzf IQmol-submodules.tar.gz --exclude='*/test/*' --exclude='*/tests/*'
+```
+
+若你在自己机器上解包，建议把仓库放在**短路径**下（如 `D:\IQmol`）——
+虽然 260 字符限制在此不易触发，但 OpenBabel 源码树层级很深，留有余量更稳。
 
 ## 预编译安装包
 
