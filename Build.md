@@ -42,6 +42,18 @@ Windows 工作流复用仓库既有 `scripts/package_windows.sh`，附带其完�
 > `modules/` 源码内嵌构建。另：`windeployqt.exe` 在 MSYS2 中仅 `qt5-static` 提供，
 > `qt5-tools` 不含——`deploy_windows.sh` 已内置手工复制回退，故不影响出包。
 
+> **`qt5-translations` 不可省**：它提供 `/mingw64/share/qt5/translations/qt_zh_CN.qm`，
+> 即 **Qt 自身**的中文翻译（标准对话框的 `Cancel` / `OK` / `Open` / `Save` 等按钮文案）。
+> 缺它时 IQmol 自己的 `zh_CN.qm` 照常生效，但标准按钮仍是英文，中文界面变成「半中半英」，
+> 而且 `package_windows.sh` 的发布前自检会**硬拦截**：
+>
+> ```
+> ERROR: 分发包缺少 Qt 标准翻译 (bin/translations/qt*_zh_CN.qm)
+> ```
+>
+> 注意它和 `qt5-tools` 是**两个不同的包**：`lrelease` 归 `qt5-tools`，
+> 翻译资源归 `qt5-translations`。
+
 ### ⚠ 子模块解包：Windows 上必须排除符号链接
 
 `IQmol-submodules.tar.gz` 内含 **3 个符号链接**，且全在 `test/` 目录
