@@ -39,3 +39,23 @@ scripts/update_translations.sh              # lupdate + 防退化 + lrelease
 ```
 
 > 注意 `lupdate` 已加 `-extensions C,ui`：IQmol 源码多为大写 `.C`，默认只认小写 `.c`，漏加会导致 292 个 `.C` 源文件的 `tr()` 零提取。
+
+## 发布 GitHub Release
+
+`scripts/publish_release.sh` 一键发布（创建 Release + 上传附件）。**路径约定已统一**：
+
+- 发布说明唯一真源：`docs/构建与打包/release_notes.md`（脚本会自动从仓库根解析，无需再手动拷到脚本目录）。
+- 附件（`.zip` / `.tar.gz` / `SHA256SUMS.txt`）默认在脚本目录（向后兼容）；也可 `ASSETS_DIR=/path bash publish_release.sh` 指定，脚本依次在 `ASSETS_DIR → 仓库根 → 脚本目录` 查找首个命中。
+- 运行前需 `GITHUB_TOKEN`（或同目录 `.token` 文件）。
+
+## 提交前同步 Wiki 提醒
+
+仓库装了 pre-commit 钩子 `scripts/check_wiki_sync.sh`：提交时若改动了**已被 Wiki 镜像的文档**（`docs/` 各主题、`scripts/publish_release.sh`、`narration.py` 等），会打印提醒，指引你去 `/root/iqmol_wiki` 同步对应 Wiki 页后 `git push origin master`。
+
+安装（已装则跳过）：
+
+```bash
+ln -sf ../../scripts/check_wiki_sync.sh .git/hooks/pre-commit
+```
+
+> 钩子只提醒、不阻断提交。Wiki 仓库：`git@github.com:stone-Glitch/IQmol-for-Chinese.wiki.git`。
