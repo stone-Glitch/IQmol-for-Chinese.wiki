@@ -58,11 +58,25 @@ tar: Exiting with failure status due to previous errors
 7-Zip 26 同样不行（`Dangerous link path was ignored` → exit 2）。
 **这不是路径长度问题**（包内最长路径仅 101 字符）。
 
-正确解法：
+正确解法是**精确排除那 3 个符号链接文件本身**：
 
 ```bash
-tar -xzf IQmol-submodules.tar.gz --exclude='*/test/*' --exclude='*/tests/*'
+tar -xzf IQmol-submodules.tar.gz \
+  --exclude='modules/libxml2/test/relaxng/ambig_name-class.rng' \
+  --exclude='modules/libxml2/test/relaxng/ambig_name-class2.rng' \
+  --exclude='modules/HighFive/tests/test_project/read_write_vector_dataset.cpp'
 ```
+
+> ⚠ **不要用 `--exclude='*/test/*'` 之类的通配符。**
+> 包内有 **18 个 `test/CMakeLists.txt` 是构建必需的**
+> （hdf5 10 个、libarchive 5 个、openbabel / libssh2 / yaml-cpp 各 1 个），
+> 一并排除会让 configure 直接失败：
+>
+> ```
+> CMake Error at modules/libarchive/libarchive/CMakeLists.txt:285 (add_subdirectory):
+>   The source directory .../modules/libarchive/libarchive/test
+>   does not contain a CMakeLists.txt file.
+> ```
 
 若你在自己机器上解包，建议把仓库放在**短路径**下（如 `D:\IQmol`）——
 虽然 260 字符限制在此不易触发，但 OpenBabel 源码树层级很深，留有余量更稳。
