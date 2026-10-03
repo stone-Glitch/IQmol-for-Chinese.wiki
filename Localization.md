@@ -4,8 +4,8 @@
 
 | 指标 | 数值 |
 |---|---|
-| 翻译字符串总数 | 2112 条（`translations/zh_CN.ts`） |
-| 上下文 context | 153 个 |
+| 翻译字符串总数 | 2120 条（`translations/zh_CN.ts`，2026-10-03 修复 F1 后） |
+| 上下文 context | 153+ 个 |
 | 未翻译条目 | 0 条 |
 | 术语词典 | `scripts/i18n/known_translations.json`，302 条 |
 | 源码 `tr()` 包裹文件 | 20+ 个（`src/**/*.C`、`*.h`、`*.ui`） |
@@ -41,10 +41,13 @@
 评估工具：`scripts/i18n/tqa.py`、`scripts/i18n/sampler.py`。
 详细方案见 `docs/汉化工程/翻译质量量化评估方案.md`。
 
-## 已知待办（下一版修复）
+## 已知待办
 
-> 说明：`zh_CN.ts` **翻译资产本身完整度为 0 未译**（2112 条全有译文）；但**发布版运行时仍存在少量英文残留**，属源码漏翻，待下一版修复。
+> 说明：`zh_CN.ts` **翻译资产本身完整度为 0 未译**（2120 条全有译文）；但**发布版运行时仍可能存在少量英文残留**，属源码漏翻，需下一版重新打包方生效。
 
-- **「历史记录」面板 8 处命令标签未翻译**（F1 缺陷）：`Reperceive bonds`、`Remove atoms/bonds`、`Translate to center`、`Add EFP fragment`、`Add molecule`、`Move items`、`Add Charges`、`Minimize energy`、`Symmetrize structure`。根因是源码漏加 `tr()`，补丁已产出但尚未合入生效的 `功能补丁-*` 集。
+- ✅ **「历史记录」面板 / 撤销栈命令名未翻译（F1 缺陷）—— 已于 2026-10-03 修复**：
+  共 9 处硬编码英文操作名（`Reperceive bonds`、`Remove atoms/bonds`、`Translate to center`、
+  `Add EFP fragment`、`Add molecule`、`Move items`、`Add Charges`、`Minimize energy`、`Symmetrize structure`）
+  已修复源码并并入迁移补丁集。**注意：已入源码树，但 Release 二进制尚未重新打包**，下次打包即生效。
 - **约 71 处硬编码英文残留**：其中 13 个电荷模型术语待先定译法。
 - 跟踪与修复路径见 `docs/汉化工程/工程待办与现状登记.md` 与 `docs/汉化工程/用户反馈待办清单.md`。
