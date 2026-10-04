@@ -10,7 +10,11 @@ IQmol 是一款开源的量子化学分子编辑与可视化软件（基于 Qt5�
 - **完整计算能力**：Q-Chem 作业提交、分子轨道/密度可视化、文件格式转换等原功能不变。
 - **中文用户手册**：34 页中文手册（PDF / LaTeX），见 `doc/`。
 
-> **汉化成果速览**（数据卡 / 实机截图 / 可核验命令）：见仓库 [`docs/汉化展示主页.md`](https://github.com/stone-Glitch/IQmol-for-Chinese/blob/main/docs/汉化展示主页.md)。
+> **汉化成果速览**：仓库内提供了两个入口 ——
+> - 🖥️ [**网页面板**](https://github.com/stone-Glitch/IQmol-for-Chinese/blob/main/docs/%E6%B1%89%E5%8C%96%E6%88%90%E6%9E%9C%E9%80%9F%E8%A7%88.html)：整页模拟 IQmol 应用界面（中文菜单可展开、工具栏、模型视图树、3D 视图），下方接数据卡与实机截图 —— 下载后本地打开即可交互；
+> - 📄 [文字版](https://github.com/stone-Glitch/IQmol-for-Chinese/blob/main/docs/汉化展示主页.md)：数据卡（2125 / 155 / 34）、实机截图索引、可核验命令。
+>
+> 两个入口的界面素材均取自**编译完成版本的实机运行画面**（运行日志确认 `[i18n] Loaded translation: "zh_CN"`），非静态渲染的 `.ui` 文件。
 
 ## 获取方式
 
