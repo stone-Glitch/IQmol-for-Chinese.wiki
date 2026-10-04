@@ -104,9 +104,10 @@ Windows / Linux 安装包已上传 **GitHub Release**（单个 40–70MB，不�
 ```bash
 scripts/video/setup_virtual_display.sh      # 校验依赖（Xvfb/openbox/xdotool/ffmpeg）
 scripts/video/record_virtual_display.sh     # 虚拟窗口录屏主脚本
+scripts/video/shoot_real_ui.sh             # 截取真实运行态中文界面（替代 dialog_screenshots 的英文静态渲染）
 ```
 
-详见 `docs/汉化工程/无显卡环境运行与录屏.md`（含技术栈原理与六个常见坑）。
+详见 `docs/汉化工程/无显卡环境运行与录屏.md`（含技术栈原理、六个常见坑与 3.2.1 截取中文界面截图）。
 
 ## 更新翻译
 
