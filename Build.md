@@ -14,6 +14,10 @@
 3. 编译中文手册：`scripts/build_docs.sh`
 
 > **国内网络克隆子模块失败？** 仓库 `submodules-package/` 提供打包好的完整子模块源码（解压即用，无需联网），详见其 `使用说明.md`。
+>
+> **离线包完整性校验**：`submodules-package/SHA256SUMS.txt` 含各离线包 SHA256；
+> `build_windows.sh` 解压离线包前会**自动校验**，不匹配即中止。手动核对：
+> `cd submodules-package && sha256sum -c SHA256SUMS.txt`。
 
 ## CI 自动构建与出包（GitHub Actions）
 
