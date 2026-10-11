@@ -127,6 +127,22 @@ scripts/update_translations.sh              # lupdate + 防退化 + lrelease
 - 附件（`.zip` / `.tar.gz` / `SHA256SUMS.txt`）默认在脚本目录（向后兼容）；也可 `ASSETS_DIR=/path bash publish_release.sh` 指定，脚本依次在 `ASSETS_DIR → 仓库根 → 脚本目录` 查找首个命中。
 - 运行前需 `GITHUB_TOKEN`（或同目录 `.token` 文件）。
 
+### 发布状态与校验和（2026-10-11 实况）
+
+- 远端 tags：`v3.2.3-zh_CN` / `v3.2.4-zh_CN`（含 F1 修复，无 Release）/ `v3.2.4.1-zh_CN`。
+- **实际最新 Release 为 `v3.2.4.1-zh_CN`**（含 Windows `.zip`/`.7z` + `SHA256SUMS.txt`）。
+- ⚠️ 口径须知：该 Release 附件名仍为 `IQmol-win64-3.2.3-zh_CN.zip`（包内容为最新，仅未随 tag 改名）；
+  仓库内 `docs/构建与打包/SHA256SUMS.txt` 记录的是 v3.2.3 版校验和，**v3.2.4.1 的以 Release 页附件为准**。
+  详见 `docs/构建与打包/release_notes.md` 末尾「发布状态与校验和」节。
+
+### 改动面度量（第三层 D 项）
+
+```bash
+bash scripts/i18n/change_surface.sh [<基准提交>]   # 默认基准 af7ff60，归档 docs/验证记录/改动面基线.md
+```
+输出修改/新增/删除文件数、改动文件分类、可脚本重放比例（tr() 类 / 全部修改）。
+实测基线：修改 135 文件 / tr() 类 71 / 可重放 **52%**。
+
 ## 提交前同步 Wiki 提醒
 
 仓库装了 pre-commit 钩子 `scripts/check_wiki_sync.sh`：提交时若改动了**已被 Wiki 镜像的文档**（`docs/` 各主题、`scripts/publish_release.sh`、`.github/workflows`、`narration.py` 等），会打印提醒，指引你去同步对应 Wiki 页后 `git push origin master`。

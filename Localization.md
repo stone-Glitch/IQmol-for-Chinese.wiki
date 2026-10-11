@@ -51,5 +51,15 @@
   已修复源码并并入迁移补丁集；**Linux 发行包已重新编译打包，8/8 条译文经运行时逐条验证通过**
   （在解包后的 `bin/translations/zh_CN.qm` 上以真实 context 断言）。
   该修复同时修复了伴随 lupdate 重跑引入的 5 条 Qt 样式表空译文条目，TQA 门禁恢复绿灯。
-- **约 71 处硬编码英文残留**：其中 13 个电荷模型术语待先定译法。
+- ✅ **约 71 处硬编码英文残留 —— 已修复**：A–F 组 `tr()` 包裹 2026-09-24 落地并重跑
+  `update_translations.sh` 收敛进 `.ts`；G 组 13 个电荷模型术语**已定案**
+  （`Gasteiger`/`Mulliken`/`Hirshfeld`/`CHELPG`/`Merz-Kollman` 保留西文原名，
+  `Lowdin`→`Löwdin`，`Multipole Derived`→`多极展开`）。实测 `zh_CN.ts` 2125 条 / 0 unfinished。
+- ✅ **Q-Chem tooltip 数据库（`share/qchem_option.db`）—— 已实质汉化**：504 个关键词中
+  477 个有说明文本的全部汉化（94.6%），余 27 条为上游空描述（无内容可译）。
+  工具链 `scripts/i18n/qchem_db_translate.py`（export/import/verify/table）。
+- 🔶 **改动面度量（第三层 D 项）—— 已完成**：`scripts/i18n/change_surface.sh`
+  量化改动面，实测基线 修改 135 文件 / tr() 类 71 / 可脚本重放 52%，
+  归档 `docs/验证记录/改动面基线.md`。
+- ⬜ **帮助文档部分配图仍为英文**（`doc/figures/`），需重编译+重截图+重编 LaTeX 手册，待立项。
 - 跟踪与修复路径见 `docs/汉化工程/工程待办与现状登记.md` 与 `docs/汉化工程/用户反馈待办清单.md`。
