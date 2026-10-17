@@ -131,7 +131,7 @@ scripts/update_translations.sh              # lupdate + 防退化 + lrelease
 - 附件（`.zip` / `.tar.gz` / `SHA256SUMS.txt`）默认在脚本目录（向后兼容）；也可 `ASSETS_DIR=/path bash publish_release.sh` 指定，脚本依次在 `ASSETS_DIR → 仓库根 → 脚本目录` 查找首个命中。
 - 运行前需 `GITHUB_TOKEN`（或同目录 `.token` 文件）。
 
-### 发布状态与校验和（2026-10-11 实况）
+### 发布状态与校验和（2026-10-17 复核）
 
 - 远端 tags：`v3.2.3-zh_CN` / `v3.2.4-zh_CN`（含 F1 修复，无 Release）/ `v3.2.4.1-zh_CN`。
 - **实际最新 Release 为 `v3.2.4.1-zh_CN`**（含 Windows `.zip`/`.7z` + `SHA256SUMS.txt`）。
