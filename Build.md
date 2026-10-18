@@ -24,7 +24,7 @@
 | 工作流 | 触发 | 产物 |
 |---|---|---|
 | `windows-mingw.yml` | push main / tag `v*` / 手动 | **Windows x64 可分发包**（`.7z` + `.zip` + `SHA256SUMS.txt`），每次运行上传 artifact；打 `v*` tag 时自动附加到 Release。含子模块版本漂移校验（离线包 MANIFEST vs 仓库 gitlink，不一致即 fail） |
-| `ubuntu-2404.yml` | push / PR | Ubuntu 24.04 x86_64 + arm64，Debug / Release 编译 + ctest |
+| `ubuntu-2404.yml` | push / PR（忽略纯文档改动：`**.md` / `docs/**`） | Ubuntu 24.04 x86_64 + arm64，Debug / Release 编译 + ctest |
 | `i18n-tqa.yml` | push / PR / 手动 | 翻译质量硬门禁（未完成 0 / 空译文 0 / 漂移 ≤ 5% / 规则表覆盖 100%）+ **宣传数字核验门禁**（README / 展示主页 / 推广文案的 2110·158·34 口径与仓库实测不一致即红） |
 
 > **子模块漂移校验（P2-8）**：Windows CI 不跑 `git submodule`，改从仓库内
