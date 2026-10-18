@@ -23,9 +23,15 @@
 
 | 工作流 | 触发 | 产物 |
 |---|---|---|
-| `windows-msvc.yml` | push main / tag `v*` / 手动 | **Windows x64 可分发包**（`.7z` + `.zip` + `SHA256SUMS.txt`），每次运行上传 artifact；打 `v*` tag 时自动附加到 Release |
+| `windows-mingw.yml` | push main / tag `v*` / 手动 | **Windows x64 可分发包**（`.7z` + `.zip` + `SHA256SUMS.txt`），每次运行上传 artifact；打 `v*` tag 时自动附加到 Release。含子模块版本漂移校验（离线包 MANIFEST vs 仓库 gitlink，不一致即 fail） |
 | `ubuntu-2404.yml` | push / PR | Ubuntu 24.04 x86_64 + arm64，Debug / Release 编译 + ctest |
 | `i18n-tqa.yml` | push / PR / 手动 | 翻译质量硬门禁（未完成 0 / 空译文 0 / 漂移 ≤ 5% / 规则表覆盖 100%）+ **宣传数字核验门禁**（README / 展示主页 / 推广文案的 2110·158·34 口径与仓库实测不一致即红） |
+
+> **子模块漂移校验（P2-8）**：Windows CI 不跑 `git submodule`，改从仓库内
+> `submodules-package/IQmol-submodules.tar.gz` 解包；`check_submodules_drift.sh`
+> 逐个子模块比对离线包 MANIFEST 与 gitlink commit，防止"仓库 bump 了子模块但
+> 离线包没重打"导致 CI 静默用旧源码出包。该脚本做过 Windows 跨平台加固
+> （CRLF 剥离 + `LC_ALL=C` 固定排序，详见脚本头注释）。
 
 Windows 工作流复用仓库既有 `scripts/package_windows.sh`，附带其完整五道发布前自检
 （自包含性 / 系统 DLL 污染 / sqldrivers / 翻译文件齐备 / 目录嵌套），因此 CI 出的包与本地一致。
