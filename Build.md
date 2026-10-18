@@ -25,7 +25,7 @@
 |---|---|---|
 | `windows-msvc.yml` | push main / tag `v*` / 手动 | **Windows x64 可分发包**（`.7z` + `.zip` + `SHA256SUMS.txt`），每次运行上传 artifact；打 `v*` tag 时自动附加到 Release |
 | `ubuntu-2404.yml` | push / PR | Ubuntu 24.04 x86_64 + arm64，Debug / Release 编译 + ctest |
-| `i18n-tqa.yml` | push / PR / 手动 | 翻译质量硬门禁（未完成 0 / 空译文 0 / 漂移 ≤ 5% / 规则表覆盖 100%） |
+| `i18n-tqa.yml` | push / PR / 手动 | 翻译质量硬门禁（未完成 0 / 空译文 0 / 漂移 ≤ 5% / 规则表覆盖 100%）+ **宣传数字核验门禁**（README / 展示主页 / 推广文案的 2110·158·34 口径与仓库实测不一致即红） |
 
 Windows 工作流复用仓库既有 `scripts/package_windows.sh`，附带其完整五道发布前自检
 （自包含性 / 系统 DLL 污染 / sqldrivers / 翻译文件齐备 / 目录嵌套），因此 CI 出的包与本地一致。
@@ -112,6 +112,9 @@ scripts/video/shoot_real_ui.sh             # 截取真实运行态中文界面�
 ```
 
 详见 `docs/汉化工程/无显卡环境运行与录屏.md`（含技术栈原理、六个常见坑与 3.2.1 截取中文界面截图）。
+
+> **公开素材红线**：分子演示主视觉统一用卟啉（`docs/assets/ui/view3d_porphyrin.png`）；
+> 西地那非（viagra）素材禁作公开主视觉，已从仓库移除。
 
 ## 更新翻译
 
