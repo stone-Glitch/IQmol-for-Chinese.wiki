@@ -32,7 +32,7 @@ B站推广视频演示了中文界面与核心操作（建分子、Q-Chem 计算
 
 仓库内完整文档在 `docs/` 目录，按主题分类：构建与打包、控制通道、汉化工程、审校与排查、验证记录、推广视频制作等，入口见 `docs/README.md`。
 
-- **外部程序集成**：`docs/控制通道/控制通道集成说明.md` —— 本地 socket + token + 10 个控制命令（`ping` / `state` / `load` / `snapshot` / `play` / `pause` / `stop` / `frame` / `surface` / `listSurfaces`），冒烟 22/22 通过。
+- **外部程序集成**：`docs/控制通道/控制通道集成说明.md` —— 本地 socket + token + 13 个控制命令（新增 `clear` / `render` / `movie`，支持清场、批量 PNG 序列与 mp4 合成），冒烟 31/31 通过。
 - **最新发布说明与校验和**：`docs/构建与打包/release_notes.md`、`docs/构建与打包/SHA256SUMS.txt`。
 
 - 大体量 / 需决策的工程待办集中登记在 `docs/汉化工程/工程待办与现状登记.md`（Windows 真机链接验证、上游迁移 B/C 项、帮助文档配图汉化、外部评审待补轮次等）。

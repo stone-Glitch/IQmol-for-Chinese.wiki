@@ -23,10 +23,11 @@
 
 | 工作流 | 触发 | 产物 |
 |---|---|---|
-| `windows-mingw.yml` | push main / tag `v*` / 手动（忽略纯文档改动：`**.md` / `docs/**`；重打旧 tag 且 diff 仅文档时用 workflow_dispatch 手动补跑） | **Windows x64 可分发包**（`.7z` + `.zip` + `SHA256SUMS.txt`），每次运行上传 artifact；打 `v*` tag 时自动附加到 Release。含子模块版本漂移校验（离线包 MANIFEST vs 仓库 gitlink，不一致即 fail） |
+| `windows-mingw.yml` | push main / tag `v*` / 手动（忽略纯文档改动：`**.md` / `docs/**`；重打旧 tag 且 diff 仅文档时用 workflow_dispatch 手动补跑） | **Windows x64 可分发包**（`.7z` + `.zip` + `SHA256SUMS-windows.txt`），每次运行上传 artifact；打 `v*` tag 时自动附加到 Release。含子模块版本漂移校验（离线包 MANIFEST vs 仓库 gitlink，不一致即 fail） |
 | `ubuntu-2404.yml` | push / PR（忽略纯文档改动：`**.md` / `docs/**`） | Ubuntu 24.04 x86_64 + arm64，Debug / Release 编译 + ctest |
 | `i18n-tqa.yml` | push / PR / 手动 | 翻译质量硬门禁（未完成 0 / 空译文 0 / 漂移 ≤ 5% / 规则表覆盖 100%）+ **宣传数字核验门禁**（README / 展示主页 / 推广文案的 2110·158·34 口径与仓库实测不一致即红） |
-| `release.yml` | push tag `v*-zh_CN*` / 手动 | 在 ubuntu-24.04 现场 Release 编译 → `scripts/package_linux.sh` + `package_linux_deb.sh` → 生成 `SHA256SUMS.txt` → `gh release create` 上传 `.deb` / `.tar.gz` / 校验和。用 runner 自带 `GITHUB_TOKEN`，开发者机器无需保存 token |
+| `release.yml` | push tag `v*-zh_CN*` / 手动 | 在 ubuntu-24.04 现场 Release 编译 → `scripts/package_linux.sh` + `package_linux_deb.sh` → 生成 `SHA256SUMS-linux.txt` → `gh release create` 上传 `.deb` / `.tar.gz` / 校验和。用 runner 自带 `GITHUB_TOKEN`，开发者机器无需保存 token |
+| `macos.yml` | push main / tag `v*` / 手动 | macOS 14 (arm64) 编译 + macdeployqt + zip，补齐三平台证据；**草案，待 runner 验证** |
 
 > **子模块漂移校验（P2-8）**：Windows CI 不跑 `git submodule`，改从仓库内
 > `submodules-package/IQmol-submodules.tar.gz` 解包；`check_submodules_drift.sh`
@@ -163,10 +164,11 @@ CI 会现场编译、打 Linux 双包、算校验和并创建 Release；`gh` 使
   `iqmol_3.2.4.1_amd64.deb`（40.6 MB）、`IQmol-linux-x86_64.tar.gz`（53.5 MB）、
   `IQmol-win64-3.2.4.1-zh_CN.zip`（55.3 MB）、`SHA256SUMS.txt`。
 - CI 生成包与本地打包的字节不同，校验和**以 Release 页附件为准**。
-  ⚠️ 2026-11-14 复核发现：`release.yml` 与 `windows-mingw.yml` 都上传名为
-  `SHA256SUMS.txt` 的附件，后完成的 Windows 工作流会覆盖 Linux 版本，因此
-  Release 页该文件**当前只含 Windows zip 一行**；修法是让两个工作流改用不同
-  文件名或让 Windows 工作流追加，待后续 CI 调整。
+  ✅ 2026-11-14 已修复：`release.yml` 与 `windows-mingw.yml` 曾都上传名为
+  `SHA256SUMS.txt` 的附件，后完成的 Windows 工作流覆盖 Linux 版本，导致
+  `v3.2.4.1-zh_CN-r2` 的 Release 只剩 Windows zip 一行。现改为
+  `SHA256SUMS-linux.txt` / `SHA256SUMS-windows.txt` 两个独立文件，
+  **下次打 tag 发版生效**；已发布的历史 Release 附件不受影响。
 - 仓库内 `docs/构建与打包/SHA256SUMS.txt` 已于 2026-11-14 整理时更新为
   `v3.2.4.1-zh_CN-r2` 的**三资产汇总副本**（Linux deb / tar.gz + Windows zip），
   便于本地 `sha256sum -c` 核对；权威性仍以 Release 页附件为准。
