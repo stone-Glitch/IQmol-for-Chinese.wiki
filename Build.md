@@ -154,13 +154,17 @@ CI 会现场编译、打 Linux 双包、算校验和并创建 Release；`gh` 使
 - 运行前需 `GITHUB_TOKEN`（或同目录 `.token` 文件）。脚本生成的 tag 固定为
   `v<CMake 版本>-zh_CN`，若该 tag 已存在请改用上面的 CI 路径并换新 tag 名。
 
-### 发布状态与校验和（2026-10-17 复核）
+### 发布状态与校验和（2026-11-13 复核）
 
-- 远端 tags：`v3.2.3-zh_CN` / `v3.2.4-zh_CN`（含 F1 修复，无 Release）/ `v3.2.4.1-zh_CN`。
-- **实际最新 Release 为 `v3.2.4.1-zh_CN`**（含 Windows `.zip`/`.7z` + `SHA256SUMS.txt`）。
-- ⚠️ 口径须知：该 Release 附件名仍为 `IQmol-win64-3.2.3-zh_CN.zip`（包内容为最新，仅未随 tag 改名）；
-  仓库内 `docs/构建与打包/SHA256SUMS.txt` 记录的是 v3.2.3 版校验和，**v3.2.4.1 的以 Release 页附件为准**。
-  详见 `docs/构建与打包/release_notes.md` 末尾「发布状态与校验和」节。
+- 远端 tags：`v3.2.3-zh_CN` / `v3.2.4-zh_CN` / `v3.2.4.1-zh_CN` /
+  **`v3.2.4.1-zh_CN-r2`**（最新）。
+- **实际最新 Release 为 `v3.2.4.1-zh_CN-r2`**（控制通道完整版），由
+  `release.yml` + `windows-mingw.yml` 两个 tag 触发的工作流共同生成：
+  `iqmol_3.2.4.1_amd64.deb`（40.6 MB）、`IQmol-linux-x86_64.tar.gz`（53.5 MB）、
+  `IQmol-win64-3.2.4.1-zh_CN.zip`（55.3 MB）、`SHA256SUMS.txt`。
+- CI 生成包与本地打包的字节不同，校验和**以 Release 页的 `SHA256SUMS.txt` 为准**；
+  仓库内 `docs/构建与打包/SHA256SUMS.txt` 是历史快照。
+- 发布说明真源：`docs/构建与打包/release_notes.md`。
 
 ### 改动面度量（第三层 D 项）
 
