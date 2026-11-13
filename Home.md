@@ -20,7 +20,7 @@ IQmol 是一款开源的量子化学分子编辑与可视化软件（基于 Qt5�
 
 | 途径 | 说明 |
 |---|---|
-| **GitHub Release** | 预编译安装包（Windows / Linux），解压即用 |
+| **GitHub Release** | 预编译安装包（Windows / Linux），解压即用；最新为 **[v3.2.4.1-zh_CN-r2](https://github.com/stone-Glitch/IQmol-for-Chinese/releases/tag/v3.2.4.1-zh_CN-r2)**（控制通道完整版） |
 | 从源码构建 | 见 [构建与运行](Build) |
 | 汉化详情 | 见 [汉化特性与术语](Localization) |
 
@@ -30,7 +30,10 @@ B站推广视频演示了中文界面与核心操作（建分子、Q-Chem 计算
 
 ## 文档导航
 
-仓库内完整文档在 `docs/` 目录，按主题分类：构建与打包、汉化工程、审校与排查、验证记录、推广视频制作等，入口见 `docs/README.md`。
+仓库内完整文档在 `docs/` 目录，按主题分类：构建与打包、控制通道、汉化工程、审校与排查、验证记录、推广视频制作等，入口见 `docs/README.md`。
+
+- **外部程序集成**：`docs/控制通道/控制通道集成说明.md` —— 本地 socket + token + 10 个控制命令（`ping` / `state` / `load` / `snapshot` / `play` / `pause` / `stop` / `frame` / `surface` / `listSurfaces`），冒烟 22/22 通过。
+- **最新发布说明与校验和**：`docs/构建与打包/release_notes.md`、`docs/构建与打包/SHA256SUMS.txt`。
 
 - 大体量 / 需决策的工程待办集中登记在 `docs/汉化工程/工程待办与现状登记.md`（Windows 真机链接验证、上游迁移 B/C 项、帮助文档配图汉化、外部评审待补轮次等）。
 - 源码侧未 `tr()` 残留跟踪在 `docs/汉化工程/源码侧未tr字符串清单.md`（P2-10，2026-10-17 已清零）。

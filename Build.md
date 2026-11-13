@@ -162,9 +162,16 @@ CI 会现场编译、打 Linux 双包、算校验和并创建 Release；`gh` 使
   `release.yml` + `windows-mingw.yml` 两个 tag 触发的工作流共同生成：
   `iqmol_3.2.4.1_amd64.deb`（40.6 MB）、`IQmol-linux-x86_64.tar.gz`（53.5 MB）、
   `IQmol-win64-3.2.4.1-zh_CN.zip`（55.3 MB）、`SHA256SUMS.txt`。
-- CI 生成包与本地打包的字节不同，校验和**以 Release 页的 `SHA256SUMS.txt` 为准**；
-  仓库内 `docs/构建与打包/SHA256SUMS.txt` 是历史快照。
-- 发布说明真源：`docs/构建与打包/release_notes.md`。
+- CI 生成包与本地打包的字节不同，校验和**以 Release 页附件为准**。
+  ⚠️ 2026-11-14 复核发现：`release.yml` 与 `windows-mingw.yml` 都上传名为
+  `SHA256SUMS.txt` 的附件，后完成的 Windows 工作流会覆盖 Linux 版本，因此
+  Release 页该文件**当前只含 Windows zip 一行**；修法是让两个工作流改用不同
+  文件名或让 Windows 工作流追加，待后续 CI 调整。
+- 仓库内 `docs/构建与打包/SHA256SUMS.txt` 已于 2026-11-14 整理时更新为
+  `v3.2.4.1-zh_CN-r2` 的**三资产汇总副本**（Linux deb / tar.gz + Windows zip），
+  便于本地 `sha256sum -c` 核对；权威性仍以 Release 页附件为准。
+- 发布说明真源：`docs/构建与打包/release_notes.md`（`release.yml` 的 `--notes-file`）。
+- 控制通道（10 个命令、22 项冒烟）见仓库 `docs/控制通道/控制通道集成说明.md`。
 
 ### 改动面度量（第三层 D 项）
 
