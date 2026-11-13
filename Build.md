@@ -26,6 +26,7 @@
 | `windows-mingw.yml` | push main / tag `v*` / 手动（忽略纯文档改动：`**.md` / `docs/**`；重打旧 tag 且 diff 仅文档时用 workflow_dispatch 手动补跑） | **Windows x64 可分发包**（`.7z` + `.zip` + `SHA256SUMS.txt`），每次运行上传 artifact；打 `v*` tag 时自动附加到 Release。含子模块版本漂移校验（离线包 MANIFEST vs 仓库 gitlink，不一致即 fail） |
 | `ubuntu-2404.yml` | push / PR（忽略纯文档改动：`**.md` / `docs/**`） | Ubuntu 24.04 x86_64 + arm64，Debug / Release 编译 + ctest |
 | `i18n-tqa.yml` | push / PR / 手动 | 翻译质量硬门禁（未完成 0 / 空译文 0 / 漂移 ≤ 5% / 规则表覆盖 100%）+ **宣传数字核验门禁**（README / 展示主页 / 推广文案的 2110·158·34 口径与仓库实测不一致即红） |
+| `release.yml` | push tag `v*-zh_CN*` / 手动 | 在 ubuntu-24.04 现场 Release 编译 → `scripts/package_linux.sh` + `package_linux_deb.sh` → 生成 `SHA256SUMS.txt` → `gh release create` 上传 `.deb` / `.tar.gz` / 校验和。用 runner 自带 `GITHUB_TOKEN`，开发者机器无需保存 token |
 
 > **子模块漂移校验（P2-8）**：Windows CI 不跑 `git submodule`，改从仓库内
 > `submodules-package/IQmol-submodules.tar.gz` 解包；`check_submodules_drift.sh`
@@ -134,11 +135,24 @@ scripts/update_translations.sh              # lupdate + 防退化 + lrelease
 
 ## 发布 GitHub Release
 
-`scripts/publish_release.sh` 一键发布（创建 Release + 上传附件）。**路径约定已统一**：
+发布有两条路径，**优先用 tag 触发的 CI**（`.github/workflows/release.yml`）：
+
+```bash
+git tag -a v3.2.4.1-zh_CN-r2 -m "发布说明"
+git push origin v3.2.4.1-zh_CN-r2
+```
+
+CI 会现场编译、打 Linux 双包、算校验和并创建 Release；`gh` 使用 runner 自带的
+`GITHUB_TOKEN`，不需要在开发者机器上保存凭据。发布说明真源是
+`docs/构建与打包/release_notes.md`。
+
+旧路径 `scripts/publish_release.sh` 仍保留（本机已有附件 + `GITHUB_TOKEN` 时用），
+**路径约定已统一**：
 
 - 发布说明唯一真源：`docs/构建与打包/release_notes.md`（脚本会自动从仓库根解析，无需再手动拷到脚本目录）。
 - 附件（`.zip` / `.tar.gz` / `SHA256SUMS.txt`）默认在脚本目录（向后兼容）；也可 `ASSETS_DIR=/path bash publish_release.sh` 指定，脚本依次在 `ASSETS_DIR → 仓库根 → 脚本目录` 查找首个命中。
-- 运行前需 `GITHUB_TOKEN`（或同目录 `.token` 文件）。
+- 运行前需 `GITHUB_TOKEN`（或同目录 `.token` 文件）。脚本生成的 tag 固定为
+  `v<CMake 版本>-zh_CN`，若该 tag 已存在请改用上面的 CI 路径并换新 tag 名。
 
 ### 发布状态与校验和（2026-10-17 复核）
 
