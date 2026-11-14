@@ -27,7 +27,7 @@
 | `ubuntu-2404.yml` | push / PR（忽略纯文档改动：`**.md` / `docs/**`） | Ubuntu 24.04 x86_64 + arm64，Debug / Release 编译 + ctest |
 | `i18n-tqa.yml` | push / PR / 手动 | 翻译质量硬门禁（未完成 0 / 空译文 0 / 漂移 ≤ 5% / 规则表覆盖 100%）+ **宣传数字核验门禁**（README / 展示主页 / 推广文案的 2110·158·34 口径与仓库实测不一致即红） |
 | `release.yml` | push tag `v*-zh_CN*` / 手动 | 在 ubuntu-24.04 现场 Release 编译 → `scripts/package_linux.sh` + `package_linux_deb.sh` → 生成 `SHA256SUMS-linux.txt` → `gh release create` 上传 `.deb` / `.tar.gz` / 校验和。用 runner 自带 `GITHUB_TOKEN`，开发者机器无需保存 token |
-| `macos.yml` | push main / tag `v*` / 手动 | macOS 15 (arm64) 编译 + 解包子模块 + macdeployqt + zip，补齐三平台证据；**草案，待 runner 验证**（`macos-14` 镜像 2026-11-02 已退役） |
+| `macos.yml` | push main / tag `v*` / 手动 | macOS 15 (arm64) 编译 + 解包子模块 + macdeployqt + zip，**2026-11-14 run #43547123194 起 16 步全绿**（`IQmol-macOS-zh_CN.zip`，36.6 MB）；未签名/公证，真机 GUI 启动未验证 |
 
 > **子模块漂移校验（P2-8）**：Windows / macOS CI 都不跑 `git submodule`（`actions/checkout`
 > 默认 `submodules: false`），改从仓库内
