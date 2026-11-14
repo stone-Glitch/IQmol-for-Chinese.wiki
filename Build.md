@@ -140,8 +140,8 @@ scripts/update_translations.sh              # lupdate + 防退化 + lrelease
 发布有两条路径，**优先用 tag 触发的 CI**（`.github/workflows/release.yml`）：
 
 ```bash
-git tag -a v3.2.4.1-zh_CN-r2 -m "发布说明"
-git push origin v3.2.4.1-zh_CN-r2
+git tag -a v3.2.4.1-zh_CN-r4 -m "发布说明"
+git push origin v3.2.4.1-zh_CN-r4
 ```
 
 CI 会现场编译、打 Linux 双包、算校验和并创建 Release；`gh` 使用 runner 自带的
@@ -156,25 +156,31 @@ CI 会现场编译、打 Linux 双包、算校验和并创建 Release；`gh` 使
 - 运行前需 `GITHUB_TOKEN`（或同目录 `.token` 文件）。脚本生成的 tag 固定为
   `v<CMake 版本>-zh_CN`，若该 tag 已存在请改用上面的 CI 路径并换新 tag 名。
 
-### 发布状态与校验和（2026-11-13 复核）
+### 发布状态与校验和（2026-11-14 复核）
 
 - 远端 tags：`v3.2.3-zh_CN` / `v3.2.4-zh_CN` / `v3.2.4.1-zh_CN` /
-  **`v3.2.4.1-zh_CN-r2`**（最新）。
-- **实际最新 Release 为 `v3.2.4.1-zh_CN-r2`**（控制通道完整版），由
-  `release.yml` + `windows-mingw.yml` 两个 tag 触发的工作流共同生成：
-  `iqmol_3.2.4.1_amd64.deb`（40.6 MB）、`IQmol-linux-x86_64.tar.gz`（53.5 MB）、
-  `IQmol-win64-3.2.4.1-zh_CN.zip`（55.3 MB）、`SHA256SUMS.txt`。
+  `v3.2.4.1-zh_CN-r2` / **`v3.2.4.1-zh_CN-r3`**（最新）。
+- **实际最新 Release 为 `v3.2.4.1-zh_CN-r3`**（控制通道完整版，三平台分发），
+  由 `release.yml` + `windows-mingw.yml` + `macos.yml` 三个 tag 触发的工作流共同生成：
+
+  | 资产 | 大小 |
+  |---|---|
+  | `iqmol_3.2.4.1_amd64.deb` | 40.6 MB |
+  | `IQmol-linux-x86_64.tar.gz` | 53.5 MB |
+  | `IQmol-win64-3.2.4.1-zh_CN.zip` | 55.3 MB |
+  | `IQmol-macOS-zh_CN.zip` | 35.2 MB |
+  | `SHA256SUMS-linux.txt` / `-windows.txt` / `-macos.txt` | 182 / 96 / 88 B |
+
 - CI 生成包与本地打包的字节不同，校验和**以 Release 页附件为准**。
-  ✅ 2026-11-14 已修复：`release.yml` 与 `windows-mingw.yml` 曾都上传名为
+  ✅ 2026-11-14 已修复并验证：`release.yml` 与 `windows-mingw.yml` 曾都上传名为
   `SHA256SUMS.txt` 的附件，后完成的 Windows 工作流覆盖 Linux 版本，导致
-  `v3.2.4.1-zh_CN-r2` 的 Release 只剩 Windows zip 一行。现改为
-  `SHA256SUMS-linux.txt` / `SHA256SUMS-windows.txt` 两个独立文件，
-  **下次打 tag 发版生效**；已发布的历史 Release 附件不受影响。
-- 仓库内 `docs/构建与打包/SHA256SUMS.txt` 已于 2026-11-14 整理时更新为
-  `v3.2.4.1-zh_CN-r2` 的**三资产汇总副本**（Linux deb / tar.gz + Windows zip），
+  `v3.2.4.1-zh_CN-r2` 的 Release 只剩 Windows zip 一行。现改为三份独立文件，
+  `r3` 实测三份全部随附件发布，且与 GitHub 记录的资产摘要逐一核对一致。
+- 仓库内 `docs/构建与打包/SHA256SUMS.txt` 已更新为 `v3.2.4.1-zh_CN-r3` 的
+  **四资产汇总副本**（Linux deb / tar.gz + Windows zip + macOS zip），
   便于本地 `sha256sum -c` 核对；权威性仍以 Release 页附件为准。
 - 发布说明真源：`docs/构建与打包/release_notes.md`（`release.yml` 的 `--notes-file`）。
-- 控制通道（10 个命令、22 项冒烟）见仓库 `docs/控制通道/控制通道集成说明.md`。
+- 控制通道（13 个命令、31 项冒烟）见仓库 `docs/控制通道/控制通道集成说明.md`。
 
 ### 改动面度量（第三层 D 项）
 
