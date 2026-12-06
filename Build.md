@@ -156,31 +156,40 @@ CI 会现场编译、打 Linux 双包、算校验和并创建 Release；`gh` 使
 - 运行前需 `GITHUB_TOKEN`（或同目录 `.token` 文件）。脚本生成的 tag 固定为
   `v<CMake 版本>-zh_CN`，若该 tag 已存在请改用上面的 CI 路径并换新 tag 名。
 
-### 发布状态与校验和（2026-11-14 复核）
+### 发布状态与校验和（2026-12-06 r4 复核）
 
 - 远端 tags：`v3.2.3-zh_CN` / `v3.2.4-zh_CN` / `v3.2.4.1-zh_CN` /
-  `v3.2.4.1-zh_CN-r2` / **`v3.2.4.1-zh_CN-r3`**（最新）。
-- **实际最新 Release 为 `v3.2.4.1-zh_CN-r3`**（控制通道完整版，三平台分发），
-  由 `release.yml` + `windows-mingw.yml` + `macos.yml` 三个 tag 触发的工作流共同生成：
+  `v3.2.4.1-zh_CN-r2` / `v3.2.4.1-zh_CN-r3` / **`v3.2.4.1-zh_CN-r4`**（最新）。
+- **实际最新 Release 为 `v3.2.4.1-zh_CN-r4`**（2026-12-06 维护增强版：控制通道
+  安全加固 + 迁移体系 + 翻译门禁 + `state` 能力探测；软件版本仍为 3.2.4.1，
+  上游 IQmol3 基线 `af7ff60` 未变）。r4 tag 触发的三条工作流中 Linux/macOS
+  成功、Windows 因外部问题失败，故当前 Release 资产如下：
 
-  | 资产 | 大小 |
-  |---|---|
-  | `iqmol_3.2.4.1_amd64.deb` | 40.6 MB |
-  | `IQmol-linux-x86_64.tar.gz` | 53.5 MB |
-  | `IQmol-win64-3.2.4.1-zh_CN.zip` | 55.3 MB |
-  | `IQmol-macOS-zh_CN.zip` | 35.2 MB |
-  | `SHA256SUMS-linux.txt` / `-windows.txt` / `-macos.txt` | 182 / 96 / 88 B |
+  | 资产 | 大小 | 状态 |
+  |---|---|---|
+  | `iqmol_3.2.4.1_amd64.deb` | 41.2 MB | ✅ r4 |
+  | `IQmol-linux-x86_64.tar.gz` | 54.0 MB | ✅ r4 |
+  | `IQmol-macOS-zh_CN.zip` | 35.2 MB | ✅ r4（arm64，未签名） |
+  | `SHA256SUMS-linux.txt` / `-macos.txt` | 182 / 88 B | ✅ r4 |
+  | `IQmol-win64-3.2.4.1-zh_CN.zip` | 52.8 MB | ⚠️ 仅 r3 有；r4 因 Windows CI 失败未产出 |
+  | `SHA256SUMS-windows.txt` | 96 B | ⚠️ 仅 r3 有 |
+
+  Windows CI 自 2026-11-22 起在 `msys2/setup-msys2@v2` 安装步连续失败
+  （MSYS2 签名密钥信任库/CDN 缓存问题，issue #615），与源码无关；待其恢复后
+  rerun 即可补全 r4 的 Windows 资产。需要 Windows 包的用户目前请下载 r3 的
+  `IQmol-win64-3.2.4.1-zh_CN.zip`（功能一致，r4 变化仅在底层与工程）。
 
 - CI 生成包与本地打包的字节不同，校验和**以 Release 页附件为准**。
-  ✅ 2026-11-14 已修复并验证：`release.yml` 与 `windows-mingw.yml` 曾都上传名为
-  `SHA256SUMS.txt` 的附件，后完成的 Windows 工作流覆盖 Linux 版本，导致
-  `v3.2.4.1-zh_CN-r2` 的 Release 只剩 Windows zip 一行。现改为三份独立文件，
-  `r3` 实测三份全部随附件发布，且与 GitHub 记录的资产摘要逐一核对一致。
-- 仓库内 `docs/构建与打包/SHA256SUMS.txt` 已更新为 `v3.2.4.1-zh_CN-r3` 的
-  **四资产汇总副本**（Linux deb / tar.gz + Windows zip + macOS zip），
-  便于本地 `sha256sum -c` 核对；权威性仍以 Release 页附件为准。
-- 发布说明真源：`docs/构建与打包/release_notes.md`（`release.yml` 的 `--notes-file`）。
-- 控制通道（13 个命令、31 项冒烟）见仓库 `docs/控制通道/控制通道集成说明.md`。
+  ✅ 2026-11-14 修复、2026-12-06 r4 复核：`release.yml` 与 `windows-mingw.yml`
+  曾都上传名为 `SHA256SUMS.txt` 的附件，后完成的 Windows 工作流覆盖 Linux 版本，
+  导致 `v3.2.4.1-zh_CN-r2` 的 Release 只剩 Windows zip 一行。现改为三份独立文件；
+  `r4` 实测 `SHA256SUMS-linux.txt` / `-macos.txt` 均与 GitHub 资产摘要逐字节一致。
+- 仓库内 `docs/构建与打包/SHA256SUMS.txt` 为 r3 时期的**四资产汇总副本**
+  （Linux deb / tar.gz + Windows zip + macOS zip），便于本地核对；r4 因 Windows
+  资产缺失未更新，权威性仍以 Release 页附件为准。
+- 发布说明真源：`docs/构建与打包/release_notes.md`（`release.yml` 的 `--notes-file`，
+  r4 由幂等逻辑 `gh release edit --notes-file` 写入正文）。
+- 控制通道（13 个命令、32 项冒烟）见仓库 `docs/控制通道/控制通道集成说明.md`。
 
 ### 改动面度量（第三层 D 项）
 
