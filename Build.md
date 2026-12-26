@@ -10,7 +10,7 @@
    ```bash
    ./configure          # 三平台构建入口（Linux / macOS / Windows）
    ```
-   - Windows 推荐 `scripts/build_windows.sh`（MINGW64 一键构建），编译后务必运行 `scripts/deploy_windows.sh` 复制 Qt 插件 / 运行库 / 资源。
+   - Windows 推荐 `scripts/build_windows.sh`（MSYS2 **UCRT64** 一键构建；默认 `MINGW_PREFIX=/ucrt64`，仍支持 `/mingw64` 回退），编译后务必运行 `scripts/deploy_windows.sh` 复制 Qt 插件 / 运行库 / 资源。
 3. 编译中文手册：`scripts/build_docs.sh`
 
 > **国内网络克隆子模块失败？** 仓库 `submodules-package/` 提供打包好的完整子模块源码（解压即用，无需联网），详见其 `使用说明.md`。
@@ -23,10 +23,10 @@
 
 | 工作流 | 触发 | 产物 |
 |---|---|---|
-| `windows-mingw.yml` | push main / tag `v*` / 手动（忽略纯文档改动：`**.md` / `docs/**`；重打旧 tag 且 diff 仅文档时用 workflow_dispatch 手动补跑） | **Windows x64 可分发包**（`.7z` + `.zip` + `SHA256SUMS-windows.txt`），每次运行上传 artifact；打 `v*` tag 时自动附加到 Release。含子模块版本漂移校验（离线包 MANIFEST vs 仓库 gitlink，不一致即 fail） |
+| `windows-mingw.yml` | push main / tag `v*` / 手动（忽略纯文档改动：`**.md` / `docs/**`；重打旧 tag 且 diff 仅文档时用 workflow_dispatch 手动补跑） | **Windows x64 可分发包**（MSYS2 UCRT64 构建，`.7z` + `.zip` + `SHA256SUMS-windows.txt`），每次运行上传 artifact；打 `v*` tag 时自动附加到 Release。含子模块版本漂移校验（离线包 MANIFEST vs 仓库 gitlink，不一致即 fail） |
 | `ubuntu-2404.yml` | push / PR（忽略纯文档改动：`**.md` / `docs/**`） | Ubuntu 24.04 x86_64 + arm64，Debug / Release 编译 + ctest |
 | `i18n-tqa.yml` | push / PR / 手动 | 翻译质量硬门禁（未完成 0 / 空译文 0 / 漂移 ≤ 5% / 规则表覆盖 100%）+ **宣传数字核验门禁**（README / 展示主页 / 推广文案的 2110·158·34 口径与仓库实测不一致即红） |
-| `release.yml` | push tag `v*-zh_CN*` / 手动 | 在 ubuntu-24.04 现场 Release 编译 → `scripts/package_linux.sh` + `package_linux_deb.sh` → 生成 `SHA256SUMS-linux.txt` → `gh release create` 上传 `.deb` / `.tar.gz` / 校验和。用 runner 自带 `GITHUB_TOKEN`，开发者机器无需保存 token |
+| `release.yml` | push tag `v*-zh_CN*` / 手动 | 在 ubuntu-24.04 现场 Release 编译 → `scripts/package_linux.sh` + `package_linux_deb.sh` → 生成 `SHA256SUMS-linux.txt` → 幂等发布（Release 已存在则 `gh release edit --notes-file` + `gh release upload --clobber`，否则 `gh release create`）上传 `.deb` / `.tar.gz` / 校验和。用 runner 自带 `GITHUB_TOKEN`，开发者机器无需保存 token |
 | `macos.yml` | push main / tag `v*` / 手动 | macOS 15 (arm64) 编译 + 解包子模块 + macdeployqt + zip，**2026-11-14 run #43547123194 起 16 步全绿**（`IQmol-macOS-zh_CN.zip`，r3 资产 35.2 MB）；未签名/公证，真机 GUI 启动未验证 |
 
 > **子模块漂移校验（P2-8）**：Windows / macOS CI 都不跑 `git submodule`（`actions/checkout`
@@ -44,18 +44,26 @@ Windows 工作流复用仓库既有 `scripts/package_windows.sh`，附带其完�
 > 应用 4 个 OpenBabel 补丁包（`deps` / `fix` / `formats-fix` / `data-headers`）、
 > 修 `openbabel/data/CMakeLists.txt` 为预生成头方案、修 `openbabel/src/CMakeLists.txt`
 > 静态分支漏加 `${format}_additional_sources`、拦截 OpenBabel external 三件套缺失、
-> 补丁状态自检，以及 `-G "MinGW Makefiles"` + `CMAKE_PREFIX_PATH=/mingw64` + 专用 CXX flags。
+> 补丁状态自检，以及 `-G "MinGW Makefiles"` + `CMAKE_PREFIX_PATH=/ucrt64` + 专用 CXX flags。
 > 其中 `data-headers` 尤其关键：MinGW 无法执行 `bin2hex.pl`，
 > 没有预生成头会报 `'BondTypeData' was not declared`。
 
-> **MSYS2 包名坑（已在工作流注释中记录）**：`mingw-w64-x86_64-toolchain`、`-qt5`、
-> `-openbabel`、`-openmesh`、`p7zip` 这 5 个包名在 MSYS2 仓库中**都不存在**，
-> 写错会让 setup 步骤直接失败、后续全被 skip。正确写法见工作流 install 列表；
-> openbabel / openmesh 无需系统包，`CMakeLists.txt` 非 LINUX 分支会从
-> `modules/` 源码内嵌构建。另：`windeployqt.exe` 在 MSYS2 中仅 `qt5-static` 提供，
-> `qt5-tools` 不含——`deploy_windows.sh` 已内置手工复制回退，故不影响出包。
+> **MSYS2 UCRT64 迁移与包名坑（2026-12-26 已根治 Windows CI）**：MSYS2 已弃用 MINGW64
+> 仓库，`mingw64.db` 仅余 425 个包，Qt5 / Boost / gcc-fortran / 7zip 等依赖全部移除；
+> UCRT64 仓库 4020 个包且依赖齐全。因此 `windows-mingw.yml`、`build_windows.sh`、
+> `deploy_windows.sh` 已统一迁至 UCRT64（`MINGW_PREFIX=/ucrt64`，包名前缀
+> `mingw-w64-ucrt-x86_64-*`，`sqlite3` 改名 `sqlite`），并补装漂移校验脚本所需的 `python3`。
+>
+> 另外三处历史坑仍需留意：`mingw-w64-*-toolchain`、`-qt5`、`-openbabel`、`-openmesh`、
+> `p7zip` 这 5 个包名在 MSYS2 仓库中**都不存在**（openbabel / openmesh 无需系统包，
+> `CMakeLists.txt` 非 LINUX 分支会从 `modules/` 源码内嵌构建）；`msys2/setup-msys2@v2`
+> 曾偶发 `pacman-key --populate msys2` 静默跳过开发密钥导入，导致 `unknown trust`
+> （setup-msys2 issue #615），现改为 `release: false` + `install: ''` + 重试
+> `pacman-key --populate msys2` 并校验 `Christoph Reiter` 密钥，**不降级签名校验**；
+> `windeployqt.exe` 在 MSYS2 中仅 `qt5-static` 提供，`qt5-tools` 不含——
+> `deploy_windows.sh` 已内置手工复制回退，故不影响出包。
 
-> **`qt5-translations` 不可省**：它提供 `/mingw64/share/qt5/translations/qt_zh_CN.qm`，
+> **`qt5-translations` 不可省**：它提供 `/ucrt64/share/qt5/translations/qt_zh_CN.qm`，
 > 即 **Qt 自身**的中文翻译（标准对话框的 `Cancel` / `OK` / `Open` / `Save` 等按钮文案）。
 > 缺它时 IQmol 自己的 `zh_CN.qm` 照常生效，但标准按钮仍是英文，中文界面变成「半中半英」，
 > 而且 `package_windows.sh` 的发布前自检会**硬拦截**：
@@ -156,37 +164,44 @@ CI 会现场编译、打 Linux 双包、算校验和并创建 Release；`gh` 使
 - 运行前需 `GITHUB_TOKEN`（或同目录 `.token` 文件）。脚本生成的 tag 固定为
   `v<CMake 版本>-zh_CN`，若该 tag 已存在请改用上面的 CI 路径并换新 tag 名。
 
-### 发布状态与校验和（2026-12-06 r4 复核）
+### 发布状态与校验和（2026-12-26 r4 复核）
 
 - 远端 tags：`v3.2.3-zh_CN` / `v3.2.4-zh_CN` / `v3.2.4.1-zh_CN` /
-  `v3.2.4.1-zh_CN-r2` / `v3.2.4.1-zh_CN-r3` / **`v3.2.4.1-zh_CN-r4`**（最新）。
+  `v3.2.4.1-zh_CN-r2` / `v3.2.4.1-zh_CN-r3` / **`v3.2.4.1-zh_CN-r4`**（最新，
+  指向 `a76b75d`）。
 - **实际最新 Release 为 `v3.2.4.1-zh_CN-r4`**（2026-12-06 维护增强版：控制通道
   安全加固 + 迁移体系 + 翻译门禁 + `state` 能力探测；软件版本仍为 3.2.4.1，
-  上游 IQmol3 基线 `af7ff60` 未变）。r4 tag 触发的三条工作流中 Linux/macOS
-  成功、Windows 因外部问题失败，故当前 Release 资产如下：
+  上游 IQmol3 基线 `af7ff60` 未变）。**7 项资产全部齐全，三平台 CI 全绿**：
 
   | 资产 | 大小 | 状态 |
   |---|---|---|
-  | `iqmol_3.2.4.1_amd64.deb` | 41.2 MB | ✅ r4 |
-  | `IQmol-linux-x86_64.tar.gz` | 54.0 MB | ✅ r4 |
-  | `IQmol-macOS-zh_CN.zip` | 35.2 MB | ✅ r4（arm64，未签名） |
-  | `SHA256SUMS-linux.txt` / `-macos.txt` | 182 / 88 B | ✅ r4 |
-  | `IQmol-win64-3.2.4.1-zh_CN.zip` | 52.8 MB | ⚠️ 仅 r3 有；r4 因 Windows CI 失败未产出 |
-  | `SHA256SUMS-windows.txt` | 96 B | ⚠️ 仅 r3 有 |
+  | `iqmol_3.2.4.1_amd64.deb` | 43,231,824 B（41.2 MB） | ✅ r4 |
+  | `IQmol-linux-x86_64.tar.gz` | 56,674,018 B（54.0 MB） | ✅ r4 |
+  | `IQmol-macOS-zh_CN.zip` | 36,952,810 B（35.2 MB） | ✅ r4（arm64，未签名） |
+  | `IQmol-win64-3.2.4.1-zh_CN.zip` | 57,610,914 B（54.9 MB） | ✅ r4 |
+  | `SHA256SUMS-linux.txt` | 182 B | ✅ r4 |
+  | `SHA256SUMS-macos.txt` | 88 B | ✅ r4 |
+  | `SHA256SUMS-windows.txt` | 96 B | ✅ r4 |
 
-  Windows CI 自 2026-11-22 起在 `msys2/setup-msys2@v2` 安装步连续失败
-  （MSYS2 签名密钥信任库/CDN 缓存问题，issue #615），与源码无关；待其恢复后
-  rerun 即可补全 r4 的 Windows 资产。需要 Windows 包的用户目前请下载 r3 的
-  `IQmol-win64-3.2.4.1-zh_CN.zip`（功能一致，r4 变化仅在底层与工程）。
+  Windows CI 自 #37 至 #66 连续 30 次红灯，根因有两重：① `msys2/setup-msys2@v2`
+  偶发 `pacman-key --populate msys2` 静默跳过开发密钥导入导致 `unknown trust`；
+  ② MSYS2 已弃用 MINGW64 仓库，所需 Qt5 / Boost / gcc-fortran / 7zip 等包全部移除
+  （#65 报 `target not found`）。迁移 UCRT64 + 密钥环重试 + 补装 `python3` 后，
+  `windows-mingw.yml` **#67（push main）与 #68（tag r4）均全绿**；将 r4 tag
+  重打至 `a76b75d` 后，tag 工作流凭 runner 自带 `GITHUB_TOKEN` 自动补齐了 Windows
+  包与 `SHA256SUMS-windows.txt`。已 clone 的开发者需 `git fetch --tags -f` 更新本地 tag。
 
 - CI 生成包与本地打包的字节不同，校验和**以 Release 页附件为准**。
-  ✅ 2026-11-14 修复、2026-12-06 r4 复核：`release.yml` 与 `windows-mingw.yml`
+  ✅ 2026-11-14 修复、2026-12-26 r4 复核：`release.yml` 与 `windows-mingw.yml`
   曾都上传名为 `SHA256SUMS.txt` 的附件，后完成的 Windows 工作流覆盖 Linux 版本，
   导致 `v3.2.4.1-zh_CN-r2` 的 Release 只剩 Windows zip 一行。现改为三份独立文件；
-  `r4` 实测 `SHA256SUMS-linux.txt` / `-macos.txt` 均与 GitHub 资产摘要逐字节一致。
+  `r4` 实测三份校验和均与对应 GitHub 资产摘要逐字节一致（Windows 包
+  `sha256:b13de692f514615bbc5d1a200427e1baffbb798bd0c4043f73bb1fb6120b0cfc`）。
+  `SHA256SUMS-windows.txt` 采用 `sha256sum` 二进制模式 `*文件名`，脚本核验时需
+  `lstrip('*')` 去掉前缀。
 - 仓库内 `docs/构建与打包/SHA256SUMS.txt` 为 r3 时期的**四资产汇总副本**
-  （Linux deb / tar.gz + Windows zip + macOS zip），便于本地核对；r4 因 Windows
-  资产缺失未更新，权威性仍以 Release 页附件为准。
+  （Linux deb / tar.gz + Windows zip + macOS zip），便于本地核对；权威性仍以
+  Release 页三份独立校验和为准。
 - 发布说明真源：`docs/构建与打包/release_notes.md`（`release.yml` 的 `--notes-file`，
   r4 由幂等逻辑 `gh release edit --notes-file` 写入正文）。
 - 控制通道（13 个命令、32 项冒烟）见仓库 `docs/控制通道/控制通道集成说明.md`。
